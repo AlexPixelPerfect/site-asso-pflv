@@ -1,0 +1,91 @@
+---
+// Formulaire de contact : une lettre qui glisse dans son enveloppe à l'envoi.
+import Formulaire from './Formulaire.astro';
+import Coccinelle from './Coccinelle.astro';
+---
+<div class="courrier">
+  <p class="merci" id="envoye">Merci, votre message est bien envoyé. Nous vous répondrons par e-mail.</p>
+  <div class="glissiere">
+    <div class="dos"></div>
+    <div class="papier">
+      <div class="timbre"><div><Coccinelle /></div></div>
+      <Formulaire />
+    </div>
+    <svg class="poche" viewBox="0 0 640 230" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#e55a9f" d="M0 0L330 150L0 230Z" /><path fill="#e55a9f" d="M640 0L310 150L640 230Z" />
+      <path fill="#dc2a87" d="M0 230L285 112Q320 98 355 112L640 230Z" />
+    </svg>
+    <svg class="rabat" viewBox="0 0 640 230" preserveAspectRatio="none" aria-hidden="true">
+      <path fill="#c81f79" d="M0 0H640L355 142Q320 158 285 142Z" />
+    </svg>
+    <div class="cachet"><Coccinelle /></div>
+  </div>
+</div>
+
+<script>
+  const courrier = document.querySelector<HTMLElement>('.courrier')!;
+  const enveloppe = courrier.querySelector<HTMLElement>('.dos')!;
+  const calme = matchMedia('(prefers-reduced-motion: reduce)');
+  let avant = 0;
+  courrier.addEventListener('envoye', (e) => {
+    if (!calme.matches) {
+      const papier = courrier.querySelector<HTMLElement>('.papier')!;
+      const { offsetHeight: h } = papier;
+      const glisse = papier.animate(
+        [{ transform: 'none' }, { transform: `translateY(${h}px)` }],
+        { duration: 1100, easing: 'cubic-bezier(.6, 0, .2, 1)', fill: 'forwards' },
+      );
+      (e as CustomEvent).detail(glisse.finished);
+    }
+    (e as CustomEvent).detail(Promise.resolve());
+  });
+  // La lettre disparue, la page raccourcit : on garde l'enveloppe à la même place à l'écran.
+  courrier.addEventListener('envoye', (e) => {
+    const attente = Promise.allSettled(courrier.querySelector('.papier')!.getAnimations().map((a) => a.finished));
+    (e as CustomEvent).detail(attente.then(() => { avant = enveloppe.getBoundingClientRect().top; }));
+  });
+  courrier.addEventListener('merci', () => {
+    scrollBy({ top: enveloppe.getBoundingClientRect().top - avant, behavior: 'instant' });
+  });
+</script>
+
+<style>
+  .courrier { --poche: 210px; min-width: 0; }
+  .glissiere { position: relative; clip-path: inset(-200px -60px 0); }
+  .dos, .poche, .rabat { position: absolute; inset: auto 0 0; width: 100%; height: var(--poche); }
+  .dos { background: #a5145f; border-radius: 6px 6px 18px 18px; }
+  .poche { border-radius: 0 0 18px 18px; }
+  .papier {
+    position: relative; margin-inline: clamp(12px, 3vw, 28px); padding: clamp(24px, 4vw, 44px); padding-bottom: calc(var(--poche) + 20px);
+    isolation: isolate;
+    --champ-fond: transparent; --champ-trait: 0 0 2px; --champ-rayon: 4px; --champ-marge: 6px 4px; --champ-ecart: 0; --champ-halo: 2px;
+  }
+  /* Deux feuilles : seule celle du dessous est inclinée, pour garder des lignes et un texte nets. */
+  .papier::before, .papier::after { content: ''; position: absolute; inset: 0; z-index: -1; background: #fffefb; border-radius: 6px; box-shadow: 0 10px 30px -12px rgb(59 31 46 / .28); }
+  .papier::before { z-index: -2; rotate: -1.2deg; background: #fbeaf1; }
+  .papier :global(.champ input) { min-height: 46px; }
+  /* Papier ligné : les lignes suivent l'interligne et défilent avec le texte. */
+  .papier :global(textarea) {
+    --pas: 38px; padding-block: 0; line-height: var(--pas); min-height: calc(var(--pas) * 3); border-width: 0;
+    background: repeating-linear-gradient(transparent 0 calc(var(--pas) - 2px), #96748a calc(var(--pas) - 2px) var(--pas)) local;
+  }
+  .papier :global(textarea[aria-invalid]) { background-image: repeating-linear-gradient(transparent 0 calc(var(--pas) - 2px), #b3261e calc(var(--pas) - 2px) var(--pas)); }
+  .timbre { position: absolute; top: -24px; right: clamp(16px, 3vw, 32px); rotate: 5deg; width: 84px; height: 100px; padding: 9px; background: #f3b6d1;
+    /* Dentelure : pastilles sur tout le bord, centre plein. */
+    mask: radial-gradient(circle at center, #000 4.200px, transparent 4.700px) 0 0 / 9.333px 9.09px round, linear-gradient(#000 0 0) center / calc(100% - 9px) calc(100% - 9px) no-repeat; }
+  .timbre > div { display: grid; place-items: center; height: 100%; background: var(--jaune); }
+  .timbre :global(svg) { width: 46px; }
+  .rabat, .cachet { visibility: hidden; }
+  .cachet { position: absolute; left: 50%; bottom: calc(var(--poche) * .24); width: 58px; margin-left: -29px; }
+  .cachet :global(svg) { display: block; }
+
+  [data-resultat='envoye'] .papier { display: none; }
+  [data-resultat='envoye'] .glissiere { height: var(--poche); clip-path: none; max-width: 420px; }
+  [data-resultat='envoye'] .rabat { visibility: visible; animation: fermer .5s cubic-bezier(.16, 1, .3, 1); transform-origin: top; }
+  [data-resultat='envoye'] .cachet { visibility: visible; animation: poser .45s .35s cubic-bezier(.16, 1, .3, 1) backwards; }
+  .merci { margin-bottom: 28px; font: var(--t-moyen)/1.4 var(--titre); color: var(--rose-texte); max-width: 26ch; }
+  @keyframes fermer { from { transform: scaleY(0); } }
+  @keyframes poser { from { opacity: 0; transform: translateY(-50px); } }
+  @media (max-width: 560px) { .courrier { --poche: 130px; } .papier::before { rotate: -.6deg; } .timbre { width: 65.300px; height: 81.800px; } .timbre :global(svg) { width: 34px; } }
+  @media (prefers-reduced-motion: reduce) { [data-resultat='envoye'] .rabat, [data-resultat='envoye'] .cachet { animation: none; } }
+</style>

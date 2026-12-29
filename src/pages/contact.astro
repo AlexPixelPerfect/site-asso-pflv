@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import Formulaire from '../components/Formulaire.astro';
+import Lettre from '../components/Lettre.astro';
 import { fond } from '../fonds';
 import { EMAIL } from '../config';
 import ciel from '../assets/fonds/contact.jpg';
@@ -20,17 +20,17 @@ const fondCiel = await fond(ciel, cielMobile);
         <p>Chaque personne a quelque chose à apporter, et nous serons ravis d’échanger avec vous !</p>
         <p>Vous préférez l’e-mail ?<br /><a class="email" href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
       </div>
-      <Formulaire />
+      <Lettre />
     </div>
   </section>
 </Base>
 
 <style>
-  section { background: var(--ciel) var(--fond) top / cover no-repeat; }
-  .grille { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(36px, 6vw, 80px); align-items: start; }
+  section { overflow-x: clip; background: var(--ciel) var(--fond) top / cover no-repeat; }
+  .grille { display: grid; grid-template-columns: 1fr 1.35fr; gap: clamp(36px, 5vw, 64px); align-items: start; }
   h1 { font-size: clamp(2rem, 1.3rem + 2.4vw, 3.25rem); }
   h1 + p { margin-top: 24px; }
   .email { display: inline-flex; align-items: center; min-height: 44px; overflow-wrap: anywhere; }
-  @media (max-width: 900px) { .grille { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) { .grille { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 640px) { section { background-image: var(--fond-mobile); } }
 </style>
