@@ -8,6 +8,19 @@ Site statique construit avec [Astro](https://astro.build), sans WordPress.
 - `npm run dev` : site en local sur http://localhost:4321, mis à jour à chaque modification
 - `npm run build` : crée le site final dans `dist/`
 - `npm run preview` : affiche le contenu de `dist/`
+- `npm run check` : vérifie les types et les composants
+- `npm run check:liens` : après un build, vérifie les liens, images et ancres internes
+
+## Vérification et mise en ligne automatiques
+
+À chaque push, GitHub Actions (`.github/workflows/site.yml`) lance ces vérifications et le build.
+Sur `main`, si tout est bon, le site est publié sur https://alexpixelperfect.github.io/site-asso-pflv/
+
+À faire une seule fois : dans GitHub, *Settings > Pages > Source*, choisir *GitHub Actions*.
+
+Cette version est un aperçu : elle n'est pas référencée par Google et le formulaire de contact y affiche
+son message d'échec, car GitHub Pages n'exécute pas le PHP. Le site officiel reste à déposer chez l'hébergeur.
+Dans le code, écrire les liens internes avec `PAGES` ou `BASE` (`src/config.ts`), jamais `/contact/` en dur.
 
 ## Où modifier quoi
 

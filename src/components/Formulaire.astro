@@ -1,8 +1,8 @@
 ---
 // Champs, validation et envoi. Lettre.astro règle l'aspect avec les variables --champ-*.
-import { EMAIL, OBJETS, PAGES } from '../config';
+import { BASE, EMAIL, OBJETS, PAGES } from '../config';
 ---
-<form class="champs" action="/contact.php" method="post">
+<form class="champs" action={`${BASE}contact.php`} method="post">
   <fieldset class="large" id="objet" role="radiogroup" aria-required="true" data-vide="Choisissez l’objet de votre demande.">
     <legend>Votre demande</legend>
     <div class="choix">

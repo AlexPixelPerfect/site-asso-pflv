@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "check": "astro check",
+    "check:liens": "node scripts/verifier-liens.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
@@ -14,5 +16,9 @@
     "@fontsource/sigmar-one": "^6.0.1",
     "astro": "^7.5.3",
     "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^6.0.3"
   }
 }

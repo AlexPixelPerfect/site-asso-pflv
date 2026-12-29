@@ -2,11 +2,11 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
 import Bouton from './Bouton.astro';
-import { LIENS, MENU } from '../config';
+import { LIENS, MENU, PAGES } from '../config';
 const ici = Astro.url.pathname;
 ---
 <header class="entete">
-  <a class="logo" href="/"><Image src={logo} alt="Association Pour (F) la vie, accueil" width={204} densities={[1, 2, 3]} loading="eager" /></a>
+  <a class="logo" href={PAGES.accueil}><Image src={logo} alt="Association Pour (F) la vie, accueil" width={204} densities={[1, 2, 3]} loading="eager" /></a>
   <nav id="menu" aria-label="Menu principal">
     <ul>
       {MENU.map((p) => <li><a href={p.url} aria-current={p.url === ici ? 'page' : undefined}>{p.titre}</a></li>)}

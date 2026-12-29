@@ -1,0 +1,59 @@
+name: Site
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    name: Vérifier
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      # GitHub Pages sert le site sous /nom-du-depot/
+      BASE_PATH: /${{ github.event.repository.name }}
+      ASTRO_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Syntaxe PHP du formulaire
+        run: php -l public/contact.php
+      - name: Types et composants Astro
+        run: npm run check
+      - name: Construction du site
+        run: npm run build
+      - name: Liens, images et ancres internes
+        run: npm run check:liens
+      - name: Retrait du PHP, que GitHub Pages n'exécute pas
+        run: rm dist/contact.php
+      - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        with:
+          path: dist
+
+  deployer:
+    name: Déployer
+    needs: verifier
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5

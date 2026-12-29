@@ -13,16 +13,19 @@ export const LIENS = {
   pixelPerfect: '',
 };
 
+/** Dossier où le site est servi : « / » en production, « /site-asso-pflv/ » sur GitHub Pages. */
+export const BASE = import.meta.env.BASE_URL;
+
 export const PAGES = {
-  accueil: '/',
-  association: '/association/',
-  donneur: '/#devenir-donneur',
-  colorRun: '/color-run-evenementassociationpourf-lavie/',
-  contact: '/contact/',
-  mentions: '/mentions-legales/',
-  confidentialite: '/politiques-de-confidentialite/',
-  cookies: '/politique-de-cookies/',
-  cgu: '/conditions-generales-dutilisation/',
+  accueil: BASE,
+  association: `${BASE}association/`,
+  donneur: `${BASE}#devenir-donneur`,
+  colorRun: `${BASE}color-run-evenementassociationpourf-lavie/`,
+  contact: `${BASE}contact/`,
+  mentions: `${BASE}mentions-legales/`,
+  confidentialite: `${BASE}politiques-de-confidentialite/`,
+  cookies: `${BASE}politique-de-cookies/`,
+  cgu: `${BASE}conditions-generales-dutilisation/`,
 };
 
 export const MENU = [

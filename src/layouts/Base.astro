@@ -7,11 +7,13 @@ import { getImage } from 'astro:assets';
 import pinceau from '../assets/boutons/rose.png';
 import Entete from '../components/Entete.astro';
 import Pied from '../components/Pied.astro';
-import { EMAIL, LIENS } from '../config';
+import { BASE, EMAIL, LIENS } from '../config';
 
 interface Props { titre: string; description?: string; haut?: 'blanc' | 'ciel' }
 const { titre, description, haut = 'blanc' } = Astro.props;
-const canonique = new URL(Astro.url.pathname, Astro.site).href;
+// L'adresse officielle reste celle du domaine, même quand la page est servie depuis un sous-dossier.
+const canonique = new URL(Astro.url.pathname.slice(BASE.length - 1), Astro.site).href;
+const apercu = BASE !== '/';
 const partage = new URL('/partage.jpg', Astro.site).href;
 const masque = await getImage({ src: pinceau, format: 'webp' });
 
@@ -27,6 +29,7 @@ const organisation = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titre}</title>
     {description && <meta name="description" content={description} />}
+    {apercu && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonique} />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:type" content="website" />
@@ -40,9 +43,9 @@ const organisation = {
     <meta property="og:image:alt" content="Logo de l’association Pour (F) la vie devant un paysage de collines colorées" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="icon" href="/favicon-32.jpg" sizes="32x32" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.jpg" />
-    <link rel="sitemap" href="/sitemap-index.xml" />
+    <link rel="icon" href={`${BASE}favicon-32.jpg`} sizes="32x32" />
+    <link rel="apple-touch-icon" href={`${BASE}apple-touch-icon.jpg`} />
+    <link rel="sitemap" href={`${BASE}sitemap-index.xml`} />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(organisation)} />
   </head>
   <body>
