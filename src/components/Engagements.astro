@@ -1,35 +1,72 @@
 ---
+import Coccinelle from './Coccinelle.astro';
 interface Props { titre?: string }
 const { titre = 'Nos engagements' } = Astro.props;
+const engagements = [
+  { nom: 'Aide financière et matérielle', texte: 'Frais de déplacement, d’hébergement ou encore frais de restauration.' },
+  { nom: 'Sensibilisation aux dons', texte: 'Don de moelle osseuse, don du sang, don de plaquettes, don de plasma ou encore don de cheveux.' },
+  { nom: 'Accompagnement moral', texte: 'Se soutenir dans les épreuves et partager notre expérience pour apaiser l’angoisse des familles.' },
+];
 ---
 <section class="section">
-  <div class="rangee grille">
-    <div>
-      <h2>{titre}</h2>
-      <div class="intro"><slot /></div>
+  <div class="rangee">
+    <h2>{titre}</h2>
+    <div class="intro"><slot /></div>
+    <div class="parcours">
+      <svg class="ruban large" viewBox="0 0 1120 600" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M2400 60C1800 160 1500 90 1240 30C960-30 620 20 560 130C510 222 380 190 270 220C150 253 150 370 280 370C400 370 500 330 500 270C500 225 430 225 430 275C430 360 620 390 760 410C900 430 900 500 820 525" />
+      </svg>
+      <svg class="ruban etroit" viewBox="0 0 30 600" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M15 0C32 50 32 90 15 140S-2 230 15 280S32 370 15 420S-2 520 15 570" />
+      </svg>
+      <div class="marcheuse"><Coccinelle /></div>
+      <dl>
+        {engagements.map(({ nom, texte }) => <div><dt>{nom}</dt><dd>{texte}</dd></div>)}
+      </dl>
     </div>
-    <dl>
-      <div>
-        <dt>Aide financière et matérielle</dt>
-        <dd>Frais de déplacement, d’hébergement ou encore frais de restauration.</dd>
-      </div>
-      <div>
-        <dt>Sensibilisation aux dons</dt>
-        <dd>Don de moelle osseuse, don du sang, don de plaquettes, don de plasma ou encore don de cheveux.</dd>
-      </div>
-      <div>
-        <dt>Accompagnement moral</dt>
-        <dd>Se soutenir dans les épreuves et partager notre expérience pour apaiser l’angoisse des familles.</dd>
-      </div>
-    </dl>
   </div>
 </section>
 
+<script>
+  // Le ruban est visible par défaut : l'animation ne se lance qu'une fois, à l'arrivée dans la section.
+  const calme = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!calme) document.querySelectorAll('.parcours').forEach((parcours) => {
+    const guetteur = new IntersectionObserver(([entree]) => {
+      if (!entree.isIntersecting) return;
+      parcours.classList.add('trace');
+      guetteur.disconnect();
+    }, { threshold: .2 });
+    guetteur.observe(parcours);
+  });
+</script>
+
 <style>
-  .grille { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 7vw, 96px); align-items: start; }
+  section { overflow-x: clip; }
   .intro { margin-top: 24px; }
-  dl > div { padding-block: 26px; border-top: 1px solid #ecd3df; }
-  dl > div:last-child { border-bottom: 1px solid #ecd3df; }
-  dd { margin-top: 6px; color: var(--encre-douce); }
-  @media (max-width: 900px) { .grille { grid-template-columns: 1fr; } }
+  .parcours { position: relative; margin-top: 56px; }
+  .ruban { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .ruban path { fill: none; stroke: var(--rose); stroke-width: 9; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .etroit { display: none; }
+  .marcheuse { position: absolute; left: 70.5%; top: 87.5%; width: 76px; translate: -50% -50%; rotate: -112deg; }
+  .marcheuse :global(svg) { display: block; }
+  dl { position: relative; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: minmax(210px, 1fr); }
+  dl > div { grid-column: 1; align-self: center; max-width: 400px; }
+  dl > div:nth-child(2) { grid-area: 2 / 2; margin-left: 24%; }
+  dl > div:nth-child(3) { grid-row: 3; }
+  dt { font: var(--t-moyen)/1.25 var(--titre); text-wrap: balance; }
+  dd { margin-top: 10px; }
+  .trace .ruban { animation: tracer 1.6s cubic-bezier(.16, 1, .3, 1); }
+  .trace .marcheuse { animation: arriver .6s .7s cubic-bezier(.16, 1, .3, 1) backwards; }
+  @keyframes tracer { from { clip-path: inset(-40px -100vw 100% -100vw); } to { clip-path: inset(-40px -100vw -40px -100vw); } }
+  @keyframes arriver { from { opacity: 0; transform: translateY(60px); } }
+  @media (max-width: 900px) {
+    .parcours { margin-top: 40px; padding: 0 0 72px 56px; }
+    .large { display: none; }
+    .etroit { display: block; inset: 0 auto 0 4px; width: 30px; height: calc(100% - 24px); }
+    .marcheuse { left: 19px; top: auto; bottom: 0; width: 46px; translate: -50% 0; rotate: 180deg; }
+    dl { grid-template-columns: 1fr; grid-auto-rows: auto; gap: 40px; }
+    dl > div:nth-child(3) { grid-row: auto; }
+    dl > div, dl > div:nth-child(2) { grid-area: auto; margin-left: 0; max-width: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { .trace .ruban, .trace .marcheuse { animation: none; } }
 </style>
