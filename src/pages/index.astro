@@ -1,0 +1,90 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Bouton from '../components/Bouton.astro';
+import Engagements from '../components/Engagements.astro';
+import Donneur from '../components/Donneur.astro';
+import Soutenir from '../components/Soutenir.astro';
+import Partenaires from '../components/Partenaires.astro';
+import { fond } from '../fonds';
+import { LIENS, PAGES } from '../config';
+import accueil from '../assets/fonds/accueil.jpg';
+import accueilMobile from '../assets/fonds/accueil-mobile.jpg';
+import logo from '../assets/logo.png';
+import flavie from '../assets/photos/flavie.jpg';
+const fondAccueil = await fond(accueil, accueilMobile);
+---
+<Base
+  titre="Association Pour (F) la vie | Don de moelle osseuse"
+  description="Pour (F) la vie sensibilise au don de moelle osseuse et accompagne les familles touchées par la leucémie, avec engagement."
+>
+  <section class="hero" style={fondAccueil}>
+    <div class="rangee texte">
+      <div class="enseigne">
+        <svg viewBox="0 50 1000 391" aria-hidden="true"><path fill="#fff" d="M0 440C60 428 112 424 140 400C80 290 160 165 290 180C330 85 480 40 590 105C680 25 860 55 870 210C955 235 965 350 885 402C915 426 950 430 1000 440Z" /></svg>
+        <Image src={logo} alt="Pour (F) la vie" widths={[300, 600, 900, 1200, 1800]} sizes="(max-width: 600px) 300px, (max-width: 1280px) 50vw, 640px" loading="eager" fetchpriority="high" />
+      </div>
+      <h1>Aucune famille ne devrait affronter la leucémie seule</h1>
+      <p class="chapo">Née d’une histoire personnelle, l’association Pour (F) la vie fait connaître le don de moelle osseuse et soutient les familles touchées par la maladie.</p>
+      <div class="actions">
+        <Bouton href={LIENS.don}>Faire un don</Bouton>
+        <Bouton href={PAGES.association} style="clair">Découvrir l’association</Bouton>
+      </div>
+    </div>
+    <div class="paysage"></div>
+  </section>
+
+  <section class="histoire">
+    <div class="rangee grille">
+      <Image class="photo" src={flavie} alt="Portrait de Flavie, souriante" widths={[400, 737]} sizes="(max-width: 900px) 90vw, 440px" />
+      <div>
+        <h2>Tout commence avec Flavie</h2>
+        <p class="chapo">Pendant plusieurs mois, nous avons découvert le quotidien des traitements, des hospitalisations, de l’attente et de l’espoir.</p>
+        <p>Nous avons aussi découvert à quel point le don de moelle osseuse reste méconnu, alors qu’il peut sauver des vies. C’est pour transformer cette douleur en action que nous avons créé l’association.</p>
+        <p class="lien"><a href={PAGES.association}>Lire notre histoire</a></p>
+      </div>
+    </div>
+  </section>
+
+  <Donneur />
+  <Engagements>
+    <p>Nous avons décidé de transformer cette épreuve en engagements : informer, sensibiliser et accompagner ceux qui traversent cette réalité.</p>
+  </Engagements>
+  <Soutenir />
+  <Partenaires />
+</Base>
+
+<style>
+  .hero { overflow-x: clip; background: linear-gradient(var(--ciel) 60%, #fff 0); }
+  .texte { position: relative; z-index: 1; padding-top: clamp(20px, 2.4vw, 36px); text-align: center; }
+  .enseigne {
+    --logo: clamp(min(300px, 84vw), min(50vw, 66vh), 640px);
+    position: relative; left: 50%; width: calc(var(--logo) / .68); translate: -50%;
+  }
+  .enseigne svg { display: block; width: 100%; }
+  .enseigne img { position: absolute; left: 16%; top: 25%; width: 68%; }
+  h1 { max-width: 30ch; margin: 24px auto 0; font-size: var(--t-grand); }
+  .hero .chapo { max-width: 54ch; margin: 16px auto 0; }
+  .hero .actions { justify-content: center; }
+  .paysage {
+    aspect-ratio: 2560 / 1600; margin-top: -15vw;
+    background: var(--fond) top / 101% auto no-repeat;
+    mask-image: linear-gradient(transparent 12vw, #000 16vw); /* efface le nuage situé derrière le texte */
+  }
+  .histoire { position: relative; margin-top: -7vw; padding-bottom: var(--espace); }
+  .grille { display: grid; grid-template-columns: minmax(0, 440px) 1fr; gap: clamp(40px, 6vw, 88px); align-items: end; }
+  .grille .photo { width: 100%; }
+  .grille h2 + p { margin-top: 20px; }
+  .lien { margin-top: 20px; font-size: 1.1875rem; }
+  .lien a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 900px) {
+    .grille { grid-template-columns: 1fr; }
+    .grille .photo { max-width: 440px; }
+  }
+  @media (max-width: 640px) {
+    .hero { background: #fef6d2; }
+    .paysage { aspect-ratio: 1; margin-top: -4vw; mask-image: none; background: var(--fond-mobile) bottom / 100% auto no-repeat; }
+    .histoire { margin-top: 0; padding-top: var(--espace); }
+    .hero .actions { flex-direction: column; }
+  }
+</style>

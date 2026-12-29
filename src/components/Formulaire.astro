@@ -1,0 +1,129 @@
+---
+import { EMAIL, OBJETS, PAGES } from '../config';
+---
+<div class="cadre">
+  <!-- Messages affichés au retour de contact.php quand JavaScript est désactivé -->
+  <p class="retour succes" id="envoye">Merci, votre message est bien envoyé. Nous vous répondrons par e-mail.</p>
+  <p class="retour echec" id="erreur">Votre message n’a pas pu être envoyé. Écrivez-nous directement à <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
+
+  <form class="formulaire" action="/contact.php" method="post" data-email={EMAIL}>
+    <div class="champ">
+      <label for="prenom">Prénom</label>
+      <input id="prenom" name="prenom" autocomplete="given-name" maxlength="80" required data-vide="Indiquez votre prénom." />
+    </div>
+    <div class="champ">
+      <label for="nom">Nom</label>
+      <input id="nom" name="nom" autocomplete="family-name" maxlength="80" required data-vide="Indiquez votre nom." />
+    </div>
+    <div class="champ large">
+      <label for="email">Adresse e-mail</label>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="160" required data-vide="Indiquez votre adresse e-mail pour que nous puissions vous répondre." />
+    </div>
+    <div class="champ large">
+      <label for="objet">Votre demande</label>
+      <select id="objet" name="objet" required data-vide="Choisissez l’objet de votre demande.">
+        <option value="">Choisir…</option>
+        {Object.entries(OBJETS).map(([cle, titre]) => <option value={cle}>{titre}</option>)}
+      </select>
+    </div>
+    <div class="champ large">
+      <label for="message">Message</label>
+      <textarea id="message" name="message" rows="6" maxlength="5000" required data-vide="Écrivez votre message."></textarea>
+    </div>
+    <div class="piege" aria-hidden="true">
+      <label for="site">Ne pas remplir</label>
+      <input id="site" name="site" tabindex="-1" autocomplete="off" />
+    </div>
+    <p class="large note">Vos informations servent uniquement à vous répondre. <a href={PAGES.confidentialite}>Politique de confidentialité</a></p>
+    <div class="large">
+      <button class="bouton">Envoyer le message</button>
+      <p class="etat" role="status"></p>
+    </div>
+  </form>
+</div>
+
+<script>
+  type Champ = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
+  const formulaire = document.querySelector<HTMLFormElement>('.formulaire')!;
+  const cadre = formulaire.closest<HTMLElement>('.cadre')!;
+  const bouton = formulaire.querySelector('button')!;
+  const etat = formulaire.querySelector<HTMLElement>('.etat')!;
+  const champs = [...formulaire.querySelectorAll<Champ>('[required]')];
+  formulaire.noValidate = true;
+
+  const objet = new URLSearchParams(location.search).get('objet');
+  const choix = formulaire.querySelector<HTMLSelectElement>('#objet')!;
+  if (objet && [...choix.options].some((o) => o.value === objet)) choix.value = objet;
+
+  const verifier = (c: Champ) => {
+    const vide = !c.value.trim();
+    const texte = vide ? c.dataset.vide! : c.validity.typeMismatch ? 'Vérifiez l’adresse, par exemple prenom@exemple.fr.' : '';
+    const id = `${c.id}-erreur`;
+    let p = document.getElementById(id);
+    if (!p && texte) {
+      p = Object.assign(document.createElement('p'), { id, className: 'erreur' });
+      c.after(p);
+    }
+    if (p) p.textContent = texte;
+    c.toggleAttribute('aria-invalid', false);
+    if (texte) { c.setAttribute('aria-invalid', 'true'); c.setAttribute('aria-describedby', id); }
+    else c.removeAttribute('aria-describedby');
+    return !texte;
+  };
+  champs.forEach((c) => c.addEventListener('input', () => { if (c.hasAttribute('aria-invalid')) verifier(c); }));
+
+  const montrer = (id: string) => {
+    cadre.dataset.resultat = id;
+    const p = document.getElementById(id)!;
+    p.tabIndex = -1;
+    p.focus();
+  };
+
+  formulaire.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const invalides = champs.filter((c) => !verifier(c));
+    if (invalides.length) { invalides[0].focus(); return; }
+    delete cadre.dataset.resultat;
+    bouton.disabled = true;
+    etat.textContent = 'Envoi en cours…';
+    try {
+      const r = await fetch(formulaire.action, {
+        method: 'POST', body: new FormData(formulaire), headers: { Accept: 'application/json' },
+      });
+      if (!r.ok || (await r.json()).ok !== true) throw new Error();
+      formulaire.reset();
+      formulaire.hidden = true;
+      montrer('envoye');
+    } catch {
+      montrer('erreur'); // Le texte saisi est conservé.
+    } finally {
+      bouton.disabled = false;
+      etat.textContent = '';
+    }
+  });
+</script>
+
+<style>
+  .cadre { padding: clamp(24px, 4vw, 44px); background: #fff; border-radius: 28px; }
+  .formulaire { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .formulaire[hidden] { display: none; }
+  .large { grid-column: 1 / -1; }
+  label { display: block; margin-bottom: 6px; }
+  input, select, textarea {
+    display: block; width: 100%; min-height: 52px; padding: 12px 16px; font: inherit; color: var(--encre);
+    background: #fff; border: 1px solid #96748a; border-radius: 14px;
+  }
+  textarea { resize: vertical; }
+  input:hover, select:hover, textarea:hover { border-color: var(--rose-texte); }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline-offset: 0; border-radius: 14px; }
+  [aria-invalid='true'] { border: 2px solid #b3261e; }
+  .champ :global(.erreur) { margin-top: 6px; color: #b3261e; font-size: .9375rem; }
+  .piege { position: absolute; left: -9999px; }
+  .note { font-size: .9375rem; color: var(--encre-douce); }
+  .etat { margin-top: 8px; }
+  .retour { display: none; padding: 18px 20px; border-radius: 14px; }
+  .retour:target, [data-resultat='envoye'] .succes, [data-resultat='erreur'] .echec { display: block; }
+  .succes { background: #eef6d3; }
+  .echec { margin-bottom: 24px; background: #fdeceb; overflow-wrap: anywhere; }
+  @media (max-width: 560px) { .formulaire { grid-template-columns: 1fr; } }
+</style>

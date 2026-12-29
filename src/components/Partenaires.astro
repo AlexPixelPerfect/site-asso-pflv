@@ -1,0 +1,56 @@
+---
+import { Image } from 'astro:assets';
+import { LIENS } from '../config';
+import jardinCreatif from '../assets/partenaires/jardin-creatif.png';
+import pixelPerfect from '../assets/partenaires/pixel-perfect.svg';
+// Pour ajouter un partenaire : déposer son logo dans src/assets/partenaires, l'importer ci-dessus et l'ajouter ici.
+// `lien` peut rester vide. `classe` règle le fond du panneau (voir les styles plus bas).
+const partenaires = [
+  { nom: 'Jardin créatif', logo: jardinCreatif, lien: LIENS.jardinCreatif, classe: 'jardin' },
+  { nom: 'Pixel Perfect, développement d’applications web', logo: pixelPerfect, lien: LIENS.pixelPerfect, classe: 'pixel' },
+];
+---
+<section class="section">
+  <div class="rangee">
+    <h2>Nos partenaires</h2>
+    <p class="chapo">Parce que cette aventure humaine serait différente sans nos partenaires !</p>
+    <ul>
+      {partenaires.map(({ nom, logo, lien, classe }) => {
+        const Panneau = lien ? 'a' : 'div';
+        const attributs = lien ? { href: lien, target: '_blank', rel: 'noopener' } : {};
+        return (
+          <li>
+            <Panneau class:list={['panneau', classe]} {...attributs}>
+              {logo.format === 'svg'
+                ? <img src={logo.src} alt={nom} width={logo.width} height={logo.height} loading="lazy" decoding="async" />
+                : <Image src={logo} alt={nom} widths={[400, 800, 1100]} sizes="(max-width: 640px) 80vw, 440px" />}
+              {lien && <span class="cache"> (nouvel onglet)</span>}
+            </Panneau>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .chapo { margin-top: 12px; }
+  ul { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 48px; list-style: none; }
+  .panneau { position: relative; display: grid; place-items: center; aspect-ratio: 2; border-radius: 40px; overflow: hidden; }
+  .jardin { background: var(--rose-pale); }
+  .pixel { background: #000; }
+  /* Le fichier a de grandes marges transparentes : le cadre 2:1 les rogne. */
+  .jardin img { width: 80%; aspect-ratio: 2; object-fit: cover; }
+  .pixel img { width: 92%; }
+  a.panneau { transition: background-color .2s; }
+  a.panneau img { transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
+  a.panneau:hover { background: #fadcea; }
+  a.panneau:hover img { transform: scale(1.03); }
+  a.panneau:focus-visible { border-radius: 40px; }
+  @media (max-width: 900px) { .panneau, a.panneau:focus-visible { border-radius: 28px; } }
+  @media (max-width: 640px) { ul { grid-template-columns: 1fr; gap: 20px; } }
+  @media (prefers-reduced-motion: reduce) {
+    a.panneau, a.panneau img { transition: none; }
+    a.panneau:hover img { transform: none; }
+  }
+</style>

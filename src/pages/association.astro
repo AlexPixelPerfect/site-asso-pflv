@@ -1,0 +1,97 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Bouton from '../components/Bouton.astro';
+import Engagements from '../components/Engagements.astro';
+import Soutenir from '../components/Soutenir.astro';
+import Partenaires from '../components/Partenaires.astro';
+import { LIENS, PAGES } from '../config';
+import groupe from '../assets/fonds/association.jpg';
+import flavie from '../assets/photos/flavie.jpg';
+import gurvan from '../assets/photos/gurvan.png';
+import leana from '../assets/photos/leana.png';
+import vanessa from '../assets/photos/vanessa.png';
+import lilas from '../assets/photos/lilas.png';
+import benoit from '../assets/photos/benoit.png';
+const equipe = [
+  { photo: gurvan, nom: 'Gurvan', role: 'Président' },
+  { photo: leana, nom: 'Léana', role: 'Vice-présidente' },
+  { photo: vanessa, nom: 'Vanessa', role: 'Secrétaire' },
+  { photo: benoit, nom: 'Benoît', role: 'Trésorier' },
+  { photo: lilas, nom: 'Lilas', role: 'Sœur de Flavie et bénévole engagée' },
+];
+---
+<Base
+  titre="Découvrez l'association Pour (F) la vie - Qui sommes-nous ?"
+  description="L'association Pour (F) la vie informe sur le don de moelle osseuse et accompagne les familles face à la maladie d'un enfant."
+>
+  <section class="ouverture">
+    <div class="rangee">
+      <h1>L’association Pour (F) la vie</h1>
+      <p class="chapo">Notre association est née d’une histoire personnelle, mais aujourd’hui notre engagement s’adresse à toutes les familles confrontées à la leucémie et aux maladies du sang.</p>
+    </div>
+  </section>
+  <Image class="groupe" src={groupe} alt="Les membres de l’association Pour (F) la vie réunis dans un jardin" width={1600} widths={[640, 1080, 1600]} sizes="100vw" quality={50} loading="eager" />
+
+  <section class="section">
+    <div class="rangee histoire">
+      <div>
+        <h2>Notre histoire</h2>
+        <p class="chapo">Notre histoire commence avec le combat de notre fille, atteinte d’une leucémie. Pendant plusieurs mois, nous avons découvert le quotidien des traitements, des hospitalisations, de l’attente et de l’espoir.</p>
+        <p>Face à cette épreuve, une réalité nous a frappés : le don de moelle osseuse reste encore trop méconnu, alors qu’il représente souvent une chance de survie pour de nombreux enfants et adultes atteints de maladies graves du sang.</p>
+        <p>C’est pour transformer cette douleur en action que nous avons créé l’association Pour (F) la vie.</p>
+        <div class="actions">
+          <Bouton href={LIENS.don}>Faire un don</Bouton>
+          <a href={PAGES.donneur}>Devenir donneur de moelle osseuse</a>
+        </div>
+      </div>
+      <Image class="photo" src={flavie} alt="Portrait de Flavie, souriante" widths={[400, 737]} sizes="(max-width: 900px) 90vw, 440px" />
+    </div>
+  </section>
+
+  <div class="mission">
+    <Engagements titre="Sensibiliser, aider et agir">
+      <p>De nombreuses personnes ignorent encore ce qu’est réellement le don de moelle osseuse, comment devenir donneur ou à quel point ce geste peut sauver une vie.</p>
+      <p>Notre association organise des actions de sensibilisation, des événements solidaires et des campagnes d’information afin de faire connaître le quotidien des familles et les petits gestes qui peuvent tout changer !</p>
+      <p>Parmi ces événements : <a href={PAGES.colorRun}>la Color Run 2026 au Trévoux</a>.</p>
+    </Engagements>
+  </div>
+
+  <section class="section">
+    <div class="rangee">
+      <h2>Notre équipe</h2>
+      <p class="chapo intro">L’association est portée par une équipe de proches unis par une même envie d’agir : organiser les actions et les événements solidaires, et accompagner les familles touchées par la maladie.</p>
+      <ul>
+        {equipe.map((m) => (
+          <li>
+            <Image src={m.photo} alt={`Portrait de ${m.nom}`} width={480} widths={[240, 480]} sizes="220px" />
+            <h3>{m.nom}</h3>
+            <p>{m.role}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <Soutenir />
+  <Partenaires />
+</Base>
+
+<style>
+  .ouverture { padding-block: clamp(48px, 6vw, 88px); background: var(--ciel); }
+  .ouverture .chapo { margin-top: 24px; }
+  .groupe { width: 100%; height: clamp(260px, 46vw, 680px); object-fit: cover; object-position: center 60%; }
+  .histoire { display: grid; grid-template-columns: 1fr minmax(0, 440px); gap: clamp(40px, 6vw, 88px); align-items: center; }
+  .histoire h2 + p, .intro { margin-top: 20px; }
+  .histoire .photo { width: 100%; }
+  .mission { background: var(--rose-pale); }
+  ul { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 20px; margin-top: 48px; list-style: none; text-align: center; }
+  li { flex: 0 1 208px; }
+  li h3 { margin-top: 14px; }
+  li p { color: var(--encre-douce); text-wrap: balance; }
+  @media (max-width: 900px) {
+    .histoire { grid-template-columns: 1fr; }
+    .histoire .photo { max-width: 440px; }
+  }
+  @media (max-width: 520px) { li { flex-basis: calc(50% - 10px); } }
+</style>

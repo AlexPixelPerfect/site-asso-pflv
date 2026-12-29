@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Bouton from '../components/Bouton.astro';
+import { PAGES } from '../config';
+---
+<Base titre="Page introuvable - Association Pour (F) la vie">
+  <section class="section">
+    <div class="rangee">
+      <h1>Page introuvable</h1>
+      <p class="chapo" style="margin-top:20px">La page demandée n’existe pas ou a changé d’adresse.</p>
+      <div class="actions"><Bouton href="/">Retour à l’accueil</Bouton><a href={PAGES.contact}>Nous contacter</a></div>
+    </div>
+  </section>
+</Base>

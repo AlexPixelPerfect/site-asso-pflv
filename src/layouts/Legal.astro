@@ -1,0 +1,17 @@
+---
+import Base from './Base.astro';
+const { titre } = Astro.props;
+---
+<Base titre={`${titre} - Association Pour (F) la vie`}>
+  <article class="section">
+    <div class="rangee"><h1>{titre}</h1><slot /></div>
+  </article>
+</Base>
+
+<style>
+  .rangee { max-width: 720px; }
+  article { overflow-wrap: anywhere; }
+  h1 { font-size: var(--t-grand); }
+  article :global(h2) { margin: 40px 0 10px; font: var(--t-moyen)/1.3 'ABeeZee', Arial, sans-serif; }
+  article :global(ul) { padding-left: 1.2em; margin: 10px 0; }
+</style>

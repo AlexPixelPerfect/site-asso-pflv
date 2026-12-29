@@ -1,0 +1,31 @@
+---
+interface Props { href: string; style?: 'principal' | 'clair' | 'jaune' }
+const { href, style = 'principal' } = Astro.props;
+const externe = href.startsWith('http');
+---
+<a class:list={['bouton', style]} href={href} target={externe ? '_blank' : undefined} rel={externe ? 'noopener' : undefined}><slot />{externe && <span class="cache"> (nouvel onglet)</span>}</a>
+
+<style is:global>
+  /* La forme découpée au pinceau sert de masque : la couleur reste réglable en CSS. */
+  .bouton {
+    position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center;
+    min-height: 52px; padding: 10px 26px; border: 0; background: none; cursor: pointer;
+    font: 1.0625rem/1.2 var(--titre); color: var(--texte-bouton); text-align: center; text-decoration: none;
+    --texte-bouton: #fff; --aplat: var(--rose-texte); --aplat-survol: #8f0f52;
+  }
+  .bouton::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--aplat);
+    mask: var(--pinceau) center / 100% 100% no-repeat; transition: background-color .2s, transform .25s cubic-bezier(.2, .8, .2, 1);
+  }
+  .bouton:hover::before { background: var(--aplat-survol); transform: rotate(-1deg) scale(1.03); }
+  .bouton:active::before { transform: scale(.98); }
+  .bouton.clair { --texte-bouton: var(--rose-texte); --aplat: #fff; --aplat-survol: var(--rose-pale); }
+  .bouton.jaune { --texte-bouton: var(--encre); --aplat: var(--jaune); --aplat-survol: #ffec3d; }
+  .bouton[disabled] { cursor: progress; opacity: .65; }
+  .cache {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .bouton:hover::before, .bouton:active::before { transform: none; }
+  }
+</style>

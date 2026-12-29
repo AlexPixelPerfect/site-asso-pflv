@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://associationpourf-lavie.fr/sitemap-index.xml

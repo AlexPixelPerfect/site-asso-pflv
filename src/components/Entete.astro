@@ -1,0 +1,96 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/logo.png';
+import Bouton from './Bouton.astro';
+import { LIENS, MENU } from '../config';
+const ici = Astro.url.pathname;
+---
+<header class="entete">
+  <a class="logo" href="/"><Image src={logo} alt="Association Pour (F) la vie, accueil" width={204} densities={[1, 2, 3]} loading="eager" /></a>
+  <nav id="menu" aria-label="Menu principal">
+    <ul>
+      {MENU.map((p) => <li><a href={p.url} aria-current={p.url === ici ? 'page' : undefined}>{p.titre}</a></li>)}
+    </ul>
+  </nav>
+  <div class="don"><Bouton href={LIENS.don}>Faire un don</Bouton></div>
+  <button class="bascule" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</header>
+
+<script>
+  const entete = document.querySelector<HTMLElement>('.entete')!;
+  const bascule = entete.querySelector<HTMLButtonElement>('.bascule')!;
+  const ouvrir = (etat: boolean) => {
+    bascule.setAttribute('aria-expanded', String(etat));
+    entete.classList.toggle('ouvert', etat);
+  };
+  bascule.addEventListener('click', () => ouvrir(!entete.classList.contains('ouvert')));
+  entete.querySelectorAll('nav a').forEach((a) => a.addEventListener('click', () => ouvrir(false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && entete.classList.contains('ouvert')) { ouvrir(false); bascule.focus(); }
+  });
+</script>
+
+<style>
+  .entete {
+    /* Bord inférieur en nuage : un motif répété qui sert de masque à un aplat blanc. */
+    --bord: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='22' viewBox='0 0 480 22'%3E%3Cpath d='M0 0H480V6a60 14 0 0 1-120 0a27 8 0 0 1-54 0a72 16 0 0 1-144 0a36 10 0 0 1-72 0a45 13 0 0 1-90 0z'/%3E%3C/svg%3E");
+    position: sticky; top: 0; z-index: 100; height: var(--entete); padding: 0 clamp(20px, 3vw, 40px);
+    display: flex; align-items: center; gap: 28px; background: #fff;
+    filter: drop-shadow(0 3px 5px rgb(59 31 46 / .12));
+  }
+  .entete::after, nav::after {
+    content: ''; position: absolute; top: calc(100% - 1px); left: 0; right: 0; height: var(--nuage);
+    background: #fff; mask: var(--bord) 0 0 / auto 100% repeat-x; pointer-events: none;
+  }
+  nav::after { display: none; }
+  .logo { position: relative; z-index: 1; display: flex; align-items: center; height: 100%; margin-right: auto; flex: none; }
+  .logo img { height: 77px; width: auto; translate: 0 7px; }
+  ul { display: flex; gap: 4px; list-style: none; }
+  nav a {
+    position: relative; isolation: isolate; display: flex; align-items: center; min-height: 44px; padding: 0 16px;
+    font-size: 1.125rem; white-space: nowrap; color: var(--encre); text-decoration: none;
+  }
+  /* Même coup de pinceau que les boutons : jaune pour la page active, rose pâle au survol. */
+  nav a::before {
+    content: ''; position: absolute; inset: 2px 0; z-index: -1; background: var(--rose-pale);
+    mask: var(--pinceau) center / 100% 100% no-repeat;
+    clip-path: inset(0 100% 0 0); transition: clip-path .25s cubic-bezier(.16, 1, .3, 1);
+  }
+  nav a:hover::before, nav a[aria-current]::before { clip-path: inset(0); }
+  nav a:hover { color: var(--rose-texte); }
+  nav a[aria-current] { color: var(--encre); }
+  nav a[aria-current]::before { background: var(--jaune); }
+  .bascule { display: none; }
+  @media (max-width: 1040px) {
+    .entete { gap: 10px; }
+    .logo img { height: 60px; translate: 0 4px; }
+    .don :global(.bouton) { min-height: 44px; padding: 8px 16px; font-size: .9375rem; }
+    .bascule {
+      display: grid; place-content: center; gap: 5px; width: 44px; height: 44px; margin-right: -10px;
+      padding: 0; background: none; border: 0; cursor: pointer;
+    }
+    .bascule span { width: 22px; height: 3px; border-radius: 2px; background: var(--rose-texte); transition: transform .2s, opacity .2s; }
+    .ouvert .bascule span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+    .ouvert .bascule span:nth-child(2) { opacity: 0; }
+    .ouvert .bascule span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+    .entete.ouvert::after { display: none; }
+    nav { display: none; position: absolute; top: calc(100% - 1px); left: 0; right: 0; padding: 12px 20px; background: #fff; }
+    nav::after { display: block; }
+    .ouvert nav { display: block; }
+    ul { display: grid; justify-items: start; gap: 4px; }
+    nav a { min-height: 52px; font-size: 1.25rem; }
+  }
+  @media (max-width: 480px) {
+    .logo img { height: 44px; }
+  }
+  @media (max-width: 360px) {
+    .entete { gap: 6px; padding: 0 14px; }
+    .logo img { height: 38px; }
+    .don :global(.bouton) { padding: 8px 12px; white-space: nowrap; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    nav a::before, .bascule span { transition: none; }
+  }
+</style>

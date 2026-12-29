@@ -1,0 +1,35 @@
+---
+interface Props { titre?: string }
+const { titre = 'Nos engagements' } = Astro.props;
+---
+<section class="section">
+  <div class="rangee grille">
+    <div>
+      <h2>{titre}</h2>
+      <div class="intro"><slot /></div>
+    </div>
+    <dl>
+      <div>
+        <dt>Aide financière et matérielle</dt>
+        <dd>Frais de déplacement, d’hébergement ou encore frais de restauration.</dd>
+      </div>
+      <div>
+        <dt>Sensibilisation aux dons</dt>
+        <dd>Don de moelle osseuse, don du sang, don de plaquettes, don de plasma ou encore don de cheveux.</dd>
+      </div>
+      <div>
+        <dt>Accompagnement moral</dt>
+        <dd>Se soutenir dans les épreuves et partager notre expérience pour apaiser l’angoisse des familles.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .grille { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 7vw, 96px); align-items: start; }
+  .intro { margin-top: 24px; }
+  dl > div { padding-block: 26px; border-top: 1px solid #ecd3df; }
+  dl > div:last-child { border-bottom: 1px solid #ecd3df; }
+  dd { margin-top: 6px; color: var(--encre-douce); }
+  @media (max-width: 900px) { .grille { grid-template-columns: 1fr; } }
+</style>

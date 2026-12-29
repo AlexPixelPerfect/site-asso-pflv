@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Bouton from '../components/Bouton.astro';
+import Soutenir from '../components/Soutenir.astro';
+import { PAGES } from '../config';
+import bandeau from '../assets/fonds/color-run.jpg';
+import affiches from '../assets/photos/affiches-color-run.jpg';
+import parcours from '../assets/photos/parcours.png';
+---
+<Base
+  titre="Color Run 2026 au Trévoux - Association Pour (F) la vie"
+  description="Retour sur la Color Run du 27 septembre 2026, un moment de partage et de solidarité organisé par l'association Pour (F) la vie en soutien aux enfants malades."
+>
+  <Image class="bandeau" src={bandeau} alt="Color Run : une foule en fête dans un nuage de poudres colorées" widths={[800, 1280, 2000]} sizes="(max-width: 640px) 200vw, 100vw" quality={70} loading="eager" />
+
+  <section class="section">
+    <div class="rangee deux">
+      <div>
+        <h1>Color Run 2026</h1>
+        <p class="chapo">Le 27 septembre 2026, l’association vous donnait rendez-vous à l’étang du Trévoux. Cette édition est terminée et aucune nouvelle date n’est prévue pour le moment.</p>
+        <p>La Color Run est bien plus qu’une simple course : c’est un moment de partage, de solidarité et de joie au service d’une cause essentielle, le soutien aux enfants malades et à leurs familles.</p>
+        <p>Merci à tous ceux qui ont fait vivre cet événement depuis 2024.</p>
+        <div class="actions"><Bouton href={PAGES.contact}>Nous contacter</Bouton></div>
+      </div>
+      <Image class="photo" src={affiches} alt="Coureurs passant devant les affiches de la Color Run" widths={[480, 1000]} sizes="(max-width: 900px) 90vw, 520px" />
+    </div>
+  </section>
+
+  <section class="section sens">
+    <div class="rangee deux">
+      <h2>Un événement qui peut sauver des vies</h2>
+      <div>
+        <h3>Informer et aider</h3>
+        <p>Cette journée visait à faire connaître le quotidien des familles touchées par la maladie. Les fonds récoltés leur étaient destinés, sous forme d’aide financière, matérielle et morale.</p>
+        <h3>Une journée familiale</h3>
+        <p>Au programme : sport et convivialité, avec restauration, buvette, musique et jeux extérieurs.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section parcours">
+    <div class="rangee deux">
+      <Image src={parcours} alt="Plan du parcours de la Color Run : une boucle de 7 km au départ de l’étang du Trévoux" widths={[640, 1248]} sizes="(max-width: 900px) 90vw, 620px" />
+      <div>
+        <h2>Le parcours</h2>
+        <p class="chapo">Un circuit de 7 km au départ de l’étang du Trévoux, en marchant ou en courant, avec des stands de poudres de couleurs tout au long du chemin.</p>
+      </div>
+    </div>
+  </section>
+
+  <Soutenir />
+</Base>
+
+<style>
+  .bandeau { width: 100%; height: clamp(300px, 39vw, 620px); object-fit: cover; }
+  .deux { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(40px, 6vw, 88px); align-items: center; }
+  h1 { font-size: var(--t-geant); }
+  h1 + p, h2 + p { margin-top: 20px; }
+  .photo { width: 100%; }
+  .sens { background: var(--rose-aplat); color: #fff; }
+  .sens .deux { align-items: start; }
+  .sens h2 { color: var(--jaune); }
+  .sens h3 { color: #fff; }
+  .sens h3 + p { margin-top: 6px; }
+  .sens p + h3 { margin-top: 28px; }
+  .parcours { background: #b7d165; }
+  .parcours .deux { grid-template-columns: 1.4fr 1fr; }
+  .parcours h2 { color: var(--encre); }
+  @media (max-width: 900px) { .deux, .parcours .deux { grid-template-columns: 1fr; gap: 36px; } }
+</style>

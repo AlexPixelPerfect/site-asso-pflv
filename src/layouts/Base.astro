@@ -1,0 +1,54 @@
+---
+import '@fontsource/abeezee/latin-400.css';
+import '@fontsource/abeezee/latin-ext-400.css';
+import '@fontsource/sigmar-one/latin-400.css';
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import pinceau from '../assets/boutons/rose.png';
+import Entete from '../components/Entete.astro';
+import Pied from '../components/Pied.astro';
+import { EMAIL, LIENS } from '../config';
+
+interface Props { titre: string; description?: string; haut?: 'blanc' | 'ciel' }
+const { titre, description, haut = 'blanc' } = Astro.props;
+const canonique = new URL(Astro.url.pathname, Astro.site).href;
+const partage = new URL('/partage.jpg', Astro.site).href;
+const masque = await getImage({ src: pinceau, format: 'webp' });
+
+const organisation = {
+  '@context': 'https://schema.org', '@type': 'NGO', name: 'Association Pour (F) la vie',
+  url: Astro.site!.href, email: EMAIL, sameAs: [LIENS.facebook, LIENS.instagram],
+};
+---
+<!doctype html>
+<html lang="fr" style={`--pinceau:url("${masque.src}")`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titre}</title>
+    {description && <meta name="description" content={description} />}
+    <link rel="canonical" href={canonique} />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Association Pour (F) la vie" />
+    <meta property="og:title" content={titre} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:url" content={canonique} />
+    <meta property="og:image" content={partage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Logo de l’association Pour (F) la vie devant un paysage de collines colorées" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="icon" href="/favicon-32.jpg" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.jpg" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(organisation)} />
+  </head>
+  <body>
+    <a class="evitement" href="#contenu">Aller au contenu</a>
+    <Entete />
+    <main id="contenu"><slot /></main>
+    <Pied haut={haut} />
+  </body>
+</html>
