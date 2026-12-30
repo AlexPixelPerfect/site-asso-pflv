@@ -63,18 +63,31 @@ function ligne(string $v): string
     return trim((string) preg_replace('/[\x00-\x1F\x7F]+/', ' ', $v));
 }
 
-function envoyerMail(string $destinataire, string $sujet, string $corps, string $repondreA): bool
+/** Envoie un e-mail en texte brut, accompagné d'une version HTML si elle est fournie. */
+function envoyerMail(string $destinataire, string $sujet, string $corps, string $repondreA, ?string $html = null): bool
 {
+    $type = 'text/plain; charset=UTF-8';
+    $encodage = 'base64';
+    $contenu = chunk_split(base64_encode($corps));
+    if ($html !== null) {
+        $limite = 'pflv_' . bin2hex(random_bytes(16));
+        $partie = static fn (string $format, string $c): string => "--$limite\r\nContent-Type: $format; charset=UTF-8\r\n"
+            . "Content-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($c));
+        // La messagerie affiche la dernière version qu'elle sait lire : le HTML vient donc après le texte.
+        $contenu = $partie('text/plain', $corps) . $partie('text/html', $html) . "--$limite--\r\n";
+        $type = "multipart/alternative; boundary=\"$limite\"";
+        $encodage = '7bit';
+    }
     return mail(
         $destinataire,
         '=?UTF-8?B?' . base64_encode($sujet) . '?=',
-        chunk_split(base64_encode($corps)),
+        $contenu,
         [
             'From' => '"Association Pour (F) la vie" <' . EXPEDITEUR . '>',
             'Reply-To' => $repondreA,
             'MIME-Version' => '1.0',
-            'Content-Type' => 'text/plain; charset=UTF-8',
-            'Content-Transfer-Encoding' => 'base64',
+            'Content-Type' => $type,
+            'Content-Transfer-Encoding' => $encodage,
         ],
         '-f' . EXPEDITEUR
     );

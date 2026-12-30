@@ -29,6 +29,8 @@ Dans le code, écrire les liens internes avec `PAGES` ou `BASE` (`src/config.ts`
 - En-tête, pied de page, formulaire, partenaires : `src/components/`
 - Couleurs et styles communs : `src/styles/global.css`
 - Image de partage (Facebook, WhatsApp…) : `public/partage.jpg`
+- Mail de bienvenue des adhérents : `public/mail-adhesion.php` (version mise en page) et `public/webhook-stripe.php` (version texte), à garder identiques.
+  Il affiche les images de `public/email/` : ne pas les renommer ni les supprimer, les mails déjà reçus en dépendent
 - Images : `src/assets/` (redimensionnées et allégées automatiquement)
 
 ## Couleurs

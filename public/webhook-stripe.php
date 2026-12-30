@@ -5,6 +5,7 @@
  */
 declare(strict_types=1);
 require __DIR__ . '/commun.php';
+require __DIR__ . '/mail-adhesion.php';
 
 const TOLERANCE = 300;
 const EVENEMENTS = ['checkout.session.completed', 'checkout.session.async_payment_succeeded'];
@@ -97,11 +98,12 @@ if ($type === 'adhesion' && $email !== '') {
         "Bonjour {$infos['prenom']},\n\n"
         . "Merci ! Votre adhésion à l’association Pour (F) la vie est enregistrée.\n\n"
         . "Montant réglé : $montant\nValable jusqu’au : $finAdhesion\n\n"
-        . "Elle ne se renouvelle pas automatiquement : aucun autre prélèvement ne sera effectué.\n\n"
+        . "Votre adhésion ne se renouvelle pas automatiquement : aucun autre prélèvement ne sera effectué.\n\n"
         . "Merci de ne pas répondre directement à cet e-mail, envoyé automatiquement.\n"
         . 'Une question ? Écrivez-nous à ' . DESTINATAIRE . ".\n\n"
         . "À bientôt,\nL’association Pour (F) la vie",
         DESTINATAIRE,
+        htmlAdhesion($config['site'], $infos['prenom'], $nom, $montant, $finAdhesion),
     ];
 }
 
