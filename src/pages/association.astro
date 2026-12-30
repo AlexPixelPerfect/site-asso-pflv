@@ -5,7 +5,7 @@ import Bouton from '../components/Bouton.astro';
 import Engagements from '../components/Engagements.astro';
 import Soutenir from '../components/Soutenir.astro';
 import Partenaires from '../components/Partenaires.astro';
-import { LIENS, PAGES } from '../config';
+import { PAGES } from '../config';
 import groupe from '../assets/fonds/association.jpg';
 import flavie from '../assets/photos/flavie.jpg';
 import gurvan from '../assets/photos/gurvan.png';
@@ -41,7 +41,7 @@ const equipe = [
         <p>Face à cette épreuve, une réalité nous a frappés : le don de moelle osseuse reste encore trop méconnu, alors qu’il représente souvent une chance de survie pour de nombreux enfants et adultes atteints de maladies graves du sang.</p>
         <p>C’est pour transformer cette douleur en action que nous avons créé l’association Pour (F) la vie.</p>
         <div class="actions">
-          <Bouton href={LIENS.don}>Faire un don</Bouton>
+          <Bouton href={PAGES.don}>Faire un don</Bouton>
           <a href={PAGES.donneur}>Devenir donneur de moelle osseuse</a>
         </div>
       </div>

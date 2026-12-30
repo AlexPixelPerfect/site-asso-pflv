@@ -9,8 +9,8 @@ import Entete from '../components/Entete.astro';
 import Pied from '../components/Pied.astro';
 import { BASE, EMAIL, LIENS } from '../config';
 
-interface Props { titre: string; description?: string; haut?: 'blanc' | 'ciel' }
-const { titre, description, haut = 'blanc' } = Astro.props;
+interface Props { titre: string; description?: string; haut?: 'blanc' | 'ciel'; masquee?: boolean }
+const { titre, description, haut = 'blanc', masquee = false } = Astro.props;
 // L'adresse officielle reste celle du domaine, même quand la page est servie depuis un sous-dossier.
 const canonique = new URL(Astro.url.pathname.slice(BASE.length - 1), Astro.site).href;
 const apercu = BASE !== '/';
@@ -29,7 +29,7 @@ const organisation = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titre}</title>
     {description && <meta name="description" content={description} />}
-    {apercu && <meta name="robots" content="noindex" />}
+    {(apercu || masquee) && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonique} />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:type" content="website" />

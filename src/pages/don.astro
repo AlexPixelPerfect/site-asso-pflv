@@ -1,0 +1,15 @@
+---
+import Soutien from '../layouts/Soutien.astro';
+import FormulaireDon from '../components/FormulaireDon.astro';
+import { PAGES } from '../config';
+---
+<Soutien
+  titre="Faire un don"
+  titrePage="Faire un don - Association Pour (F) la vie"
+  description="Soutenez l’association Pour (F) la vie par un don en ligne : sensibilisation au don de moelle osseuse et aide aux familles d’enfants malades."
+>
+  <p class="chapo">Votre don nous aide à faire connaître le don de moelle osseuse et à soutenir les familles d’enfants hospitalisés.</p>
+  <p>Le montant est libre et le don ponctuel : aucun autre prélèvement ne suivra.</p>
+  <p>Envie de vous engager à nos côtés ? Vous pouvez aussi <a href={PAGES.adherer}>adhérer à l’association</a>.</p>
+  <FormulaireDon slot="formulaire" />
+</Soutien>

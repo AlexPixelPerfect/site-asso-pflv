@@ -1,5 +1,6 @@
 ---
 import Legal from '../layouts/Legal.astro';
+import { EMAIL, PRIX_ADHESION } from '../config';
 ---
 <Legal titre="Conditions générales d’utilisation">
   <h2>Article 1 – Objet</h2>
@@ -12,8 +13,11 @@ import Legal from '../layouts/Legal.astro';
   <h2>Article 4 – Responsabilité</h2>
   <p>L’association ne pourra être tenue responsable des dommages résultant :</p>
   <ul><li>D’une interruption temporaire du service ;</li><li>D’un dysfonctionnement technique ;</li><li>D’une utilisation inappropriée du site.</li></ul>
-  <h2>Article 5 – Modification</h2>
+  <h2>Article 5 – Dons et adhésions en ligne</h2>
+  <p>Les dons sont libres et ponctuels. L’adhésion coûte {PRIX_ADHESION} € et vaut un an à compter du paiement. Elle ne se renouvelle pas automatiquement.</p>
+  <p>Les paiements sont réalisés sur la page sécurisée de Stripe. En cas d’erreur de montant ou de double paiement, écrivez à <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
+  <h2>Article 6 – Modification</h2>
   <p>L’association se réserve le droit de modifier à tout moment le contenu du site ainsi que les présentes CGU.</p>
-  <h2>Article 6 – Droit applicable</h2>
+  <h2>Article 7 – Droit applicable</h2>
   <p>Les présentes CGU sont soumises au droit français.</p>
 </Legal>

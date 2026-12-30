@@ -1,13 +1,14 @@
 ---
 import Bouton from './Bouton.astro';
-import { LIENS, PAGES } from '../config';
+import { PAGES } from '../config';
 ---
 <section class="section">
   <div class="rangee">
     <h2>Et si toi aussi tu rejoignais l’aventure ?</h2>
-    <p class="chapo">Bénévoles et partenaires soutiennent notre parcours et nos actions. Rejoins-nous pour nous aider à grandir et à rendre réelles nos ambitions !</p>
+    <p class="chapo">Adhérents, bénévoles et partenaires soutiennent notre parcours et nos actions. Rejoins-nous pour nous aider à grandir et à rendre réelles nos ambitions !</p>
     <div class="actions">
-      <Bouton href={LIENS.don}>Faire un don</Bouton>
+      <Bouton href={PAGES.don}>Faire un don</Bouton>
+      <Bouton href={PAGES.adherer} style="clair">Adhérer</Bouton>
       <Bouton href={`${PAGES.contact}?objet=benevole`} style="clair">Devenir bénévole</Bouton>
       <Bouton href={`${PAGES.contact}?objet=partenaire`} style="clair">Devenir partenaire</Bouton>
     </div>

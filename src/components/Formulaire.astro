@@ -1,5 +1,6 @@
 ---
 // Champs, validation et envoi. Lettre.astro règle l'aspect avec les variables --champ-*.
+import '../styles/formulaire.css';
 import { BASE, EMAIL, OBJETS, PAGES } from '../config';
 ---
 <form class="champs" action={`${BASE}contact.php`} method="post">
@@ -25,7 +26,7 @@ import { BASE, EMAIL, OBJETS, PAGES } from '../config';
   </div>
   <div class="champ large">
     <label for="email">Adresse e-mail</label>
-    <input id="email" name="email" type="email" autocomplete="email" maxlength="160" required data-vide="Indiquez votre adresse e-mail pour que nous puissions vous répondre." />
+    <input id="email" name="email" type="email" autocomplete="email" maxlength="160" required data-vide="Indiquez votre adresse e-mail pour que nous puissions vous répondre." data-invalide="Vérifiez l’adresse, par exemple prenom@exemple.fr." />
   </div>
   <div class="champ large">
     <label for="message">Message</label>
@@ -44,45 +45,23 @@ import { BASE, EMAIL, OBJETS, PAGES } from '../config';
 </form>
 
 <script>
-  type Champ = HTMLInputElement | HTMLTextAreaElement | HTMLFieldSetElement;
+  import { validation } from '../scripts/champs';
   const formulaire = document.querySelector<HTMLFormElement>('.champs')!;
   const courrier = formulaire.closest<HTMLElement>('.courrier')!;
   const bouton = formulaire.querySelector('button')!;
   const etat = formulaire.querySelector<HTMLElement>('.etat')!;
   const echec = formulaire.querySelector<HTMLElement>('.echec')!;
-  const champs = [...formulaire.querySelectorAll<Champ>('[data-vide]')];
+  const valider = validation(formulaire);
   const radios = [...formulaire.querySelectorAll<HTMLInputElement>('[type=radio]')];
-  formulaire.noValidate = true;
 
   const demande = new URLSearchParams(location.search).get('objet');
   const voulu = radios.find((r) => r.value === demande);
   if (voulu) voulu.checked = true;
 
-  const probleme = (c: Champ) => {
-    const vide = c instanceof HTMLFieldSetElement ? !radios.some((r) => r.checked) : !c.value.trim();
-    if (vide) return c.dataset.vide!;
-    return c.validity.typeMismatch ? 'Vérifiez l’adresse, par exemple prenom@exemple.fr.' : '';
-  };
-  const verifier = (c: Champ) => {
-    const texte = probleme(c);
-    const id = `${c.id}-erreur`;
-    let p = document.getElementById(id);
-    if (!p && texte) {
-      p = Object.assign(document.createElement('p'), { id, className: 'erreur' });
-      if (c instanceof HTMLFieldSetElement) c.append(p); else c.after(p);
-    }
-    if (p) p.textContent = texte;
-    if (texte) { c.setAttribute('aria-invalid', 'true'); c.setAttribute('aria-describedby', id); }
-    else { c.removeAttribute('aria-invalid'); c.removeAttribute('aria-describedby'); }
-    return !texte;
-  };
-  champs.forEach((c) => c.addEventListener('input', () => { if (c.hasAttribute('aria-invalid')) verifier(c); }));
-
   formulaire.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (bouton.disabled) return;
-    const invalides = champs.filter((c) => !verifier(c));
-    if (invalides.length) { (invalides[0] instanceof HTMLFieldSetElement ? radios[0] : invalides[0]).focus(); return; }
+    if (!valider()) return;
     delete courrier.dataset.resultat;
     bouton.disabled = true;
     etat.textContent = 'Envoi en cours…';
@@ -116,57 +95,8 @@ import { BASE, EMAIL, OBJETS, PAGES } from '../config';
   });
 </script>
 
-<style>
-  .champs { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 20px; text-align: left; }
-  .champs[hidden] { display: none; }
-  .champs > * { min-width: 0; }
-  .large { grid-column: 1 / -1; }
-  fieldset { margin: 0; padding: 0; border: 0; }
-  legend { padding: 0; margin-bottom: 8px; }
-  .champ label { display: block; margin-bottom: var(--champ-ecart, 6px); }
-  .champ input, textarea {
-    display: block; width: 100%; min-height: 52px; padding: var(--champ-marge, 12px 18px); font: inherit; color: var(--encre);
-    background: var(--champ-fond, #fff); border: solid var(--champ-bord, #96748a); border-width: var(--champ-trait, 1.5px);
-    border-radius: var(--champ-rayon, 18px); caret-color: var(--rose); transition: background-color .2s, border-color .2s;
-  }
-  textarea { resize: vertical; }
-  .champ input:hover, textarea:hover { border-color: var(--rose-texte); }
-  .champ input:focus-visible, textarea:focus-visible { outline-offset: var(--champ-halo, 0); border-radius: var(--champ-rayon, 18px); }
-  .champ [aria-invalid='true'] { border-color: #b3261e; }
-
-  /* Choix au pinceau, comme la page active du menu */
-  .choix { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
-  .choix label {
-    position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px;
-    min-height: 52px; padding: 8px 18px; line-height: 1.25; cursor: pointer;
-  }
-  .choix label::before {
-    content: ''; position: absolute; inset: 0; z-index: -1; background: var(--rose-pale);
-    mask: var(--pinceau) center / 100% 100% no-repeat; transition: background-color .2s, transform .25s cubic-bezier(.2, .8, .2, 1);
-  }
-  .choix label:nth-child(even)::before { rotate: 180deg; }
-  .choix label:hover::before { transform: scale(1.02); background: #fbd9e8; }
-  .choix label:has(:checked)::before { background: var(--jaune); }
-  .choix label:has(:focus-visible) { outline: 3px solid var(--rose-texte); outline-offset: 2px; border-radius: 6px; }
-  .choix input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .choix svg { flex: none; width: 24px; height: 24px; fill: none; stroke: #96748a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .choix path { stroke: #fff; stroke-width: 2.500; stroke-dasharray: 14; stroke-dashoffset: 14; transition: stroke-dashoffset .25s cubic-bezier(.16, 1, .3, 1); }
-  .choix :checked + svg { stroke: var(--encre); fill: var(--encre); }
-  .choix :checked + svg path { stroke-dashoffset: 0; }
-
-  .champs :global(.erreur) { margin-top: 8px; color: #b3261e; font-size: .9375rem; line-height: 1.45; }
-  .piege { position: absolute; left: -9999px; }
-  .note { font-size: .9375rem; color: var(--encre-douce); }
-  .note, .echec { margin: 0; }
-  .etat:not(:empty) { margin-top: 8px; }
-  .echec { display: none; padding: 16px 18px; border-radius: 14px; background: #fdeceb; overflow-wrap: anywhere; }
-  .echec:target, :global([data-resultat='erreur']) .echec { display: block; }
-  :global(.courrier .merci) { display: none; }
-  :global(.courrier .merci:target), :global([data-resultat='envoye'] .merci) { display: block; }
-  :global(.merci:focus) { outline: none; }
-  @media (max-width: 480px) { .champs, .choix { grid-template-columns: minmax(0, 1fr); } .envoi .bouton { width: 100%; padding-inline: 12px; } }
-  @media (prefers-reduced-motion: reduce) {
-    .choix label::before, .choix path { transition: none; }
-    .choix label:hover::before { transform: none; }
-  }
+<style is:global>
+  .courrier .merci { display: none; }
+  .courrier .merci:target, [data-resultat='envoye'] .merci { display: block; }
+  .courrier .merci:focus { outline: none; }
 </style>

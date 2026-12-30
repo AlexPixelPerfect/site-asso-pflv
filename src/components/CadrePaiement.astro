@@ -1,0 +1,68 @@
+---
+// Cadre commun au don et à l'adhésion : envoi vers Stripe, retour après annulation et message d'échec.
+import '../styles/formulaire.css';
+import Coccinelle from './Coccinelle.astro';
+import { BASE, EMAIL, PAGES } from '../config';
+interface Props { type: 'don' | 'adhesion'; bouton: string }
+const { type, bouton } = Astro.props;
+---
+<div class="cadre">
+  <div class="insecte"><Coccinelle /></div>
+  <p class="annule" role="status"></p>
+  <form class="champs" action={`${BASE}paiement.php`} method="post" data-paiement>
+    <input type="hidden" name="type" value={type} />
+    <slot />
+    <div class="piege" aria-hidden="true">
+      <label for="site">Ne pas remplir</label>
+      <input id="site" name="site" tabindex="-1" autocomplete="off" />
+    </div>
+    <p class="large echec" id="erreur" tabindex="-1">Le paiement n’a pas pu s’ouvrir et rien n’a été débité. Réessayez dans un instant ou écrivez-nous à <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
+    <div class="large envoi">
+      <button class="bouton">{bouton}</button>
+      <p class="etat" role="status"></p>
+    </div>
+    <p class="large note">Vous réglerez par carte sur la page sécurisée de notre prestataire Stripe. <a href={PAGES.confidentialite}>Politique de confidentialité</a></p>
+  </form>
+</div>
+
+<script>
+  import { validation } from '../scripts/champs';
+  const formulaire = document.querySelector<HTMLFormElement>('[data-paiement]')!;
+  const cadre = formulaire.closest<HTMLElement>('.cadre')!;
+  const bouton = formulaire.querySelector('button')!;
+  const etat = formulaire.querySelector<HTMLElement>('.etat')!;
+  const annule = cadre.querySelector<HTMLElement>('.annule')!;
+  const valider = validation(formulaire);
+  const pret = () => { bouton.disabled = false; etat.textContent = ''; };
+
+  if (new URLSearchParams(location.search).has('annule')) annule.textContent = 'Paiement annulé : rien n’a été débité.';
+  // Avec le bouton « précédent », la page peut revenir telle qu'elle était au départ vers Stripe.
+  addEventListener('pageshow', (e) => { if (e.persisted) pret(); });
+
+  formulaire.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (bouton.disabled || !valider()) return;
+    delete cadre.dataset.resultat;
+    annule.textContent = '';
+    bouton.disabled = true;
+    etat.textContent = 'Ouverture du paiement sécurisé…';
+    try {
+      const r = await fetch(formulaire.action, {
+        method: 'POST', body: new FormData(formulaire), headers: { Accept: 'application/json' },
+      });
+      const { url } = await r.json();
+      if (!r.ok || !url) throw new Error('paiement');
+      location.assign(url);
+    } catch {
+      pret();
+      cadre.dataset.resultat = 'erreur';
+      formulaire.querySelector<HTMLElement>('.echec')!.focus();
+    }
+  });
+</script>
+
+<style>
+  .cadre { position: relative; min-width: 0; padding: clamp(24px, 4vw, 44px); background: #fffefb; border-radius: 28px; box-shadow: 0 10px 30px -12px rgb(59 31 46 / .28); }
+  .insecte { position: absolute; top: -40px; right: clamp(24px, 6vw, 56px); width: 48px; rotate: 14deg; }
+  .annule:not(:empty) { margin-bottom: 24px; padding: 14px 18px; border-radius: 14px; background: var(--beige); }
+</style>

@@ -6,5 +6,5 @@ export default defineConfig({
   // GitHub Pages sert le site dans un sous-dossier : le workflow l'indique avec BASE_PATH.
   base: process.env.BASE_PATH ? `${process.env.BASE_PATH}/` : '/',
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/merci/') })],
 });

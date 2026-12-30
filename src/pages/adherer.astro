@@ -1,0 +1,15 @@
+---
+import Soutien from '../layouts/Soutien.astro';
+import FormulaireAdhesion from '../components/FormulaireAdhesion.astro';
+import { PAGES, PRIX_ADHESION } from '../config';
+---
+<Soutien
+  titre="Adhérer à l’association"
+  titrePage="Adhérer - Association Pour (F) la vie"
+  description={`Devenez adhérent de l’association Pour (F) la vie : ${PRIX_ADHESION} € pour un an, sans renouvellement automatique.`}
+>
+  <p class="chapo">En adhérant, vous rejoignez l’association et soutenez ses actions auprès des familles touchées par la maladie.</p>
+  <p>L’adhésion coûte {PRIX_ADHESION} € pour un an. Elle ne se renouvelle pas automatiquement.</p>
+  <p>Vous préférez donner un montant libre ? <a href={PAGES.don}>Faites un don</a>.</p>
+  <FormulaireAdhesion slot="formulaire" />
+</Soutien>

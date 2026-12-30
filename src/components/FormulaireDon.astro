@@ -1,0 +1,72 @@
+---
+import CadrePaiement from './CadrePaiement.astro';
+import { DON_CONSEILLE, DON_MAX, MONTANTS_DON } from '../config';
+const maximum = DON_MAX.toLocaleString('fr-FR');
+const choix = [...MONTANTS_DON.map((m) => [String(m), `${m} €`]), ['autre', 'Autre montant']];
+---
+<CadrePaiement type="don" bouton="Faire un don">
+  <fieldset class="large" id="montant" data-vide="Choisissez un montant.">
+    <legend>Montant de votre don</legend>
+    <div class="choix">
+      {choix.map(([valeur, titre]) => (
+        <label>
+          <input type="radio" name="montant" value={valeur} checked={valeur === String(DON_CONSEILLE)} />
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" /><path d="M7.5 12.5l3 3 6-7" /></svg>
+          <span>{titre}</span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+  <div class="champ large libre">
+    <label for="montant_libre">Votre montant, en euros entiers</label>
+    <div class="suffixe">
+      <input id="montant_libre" name="montant_libre" inputmode="numeric" autocomplete="off" maxlength="10"
+        data-vide="Indiquez le montant de votre don." data-invalide={`Indiquez un montant entier, de 1 à ${maximum} €.`} data-max={DON_MAX} />
+      <span aria-hidden="true">€</span>
+    </div>
+  </div>
+</CadrePaiement>
+
+<script>
+  const formulaire = document.querySelector<HTMLFormElement>('[data-paiement]')!;
+  const bouton = formulaire.querySelector('button')!;
+  const libre = formulaire.querySelector<HTMLInputElement>('#montant_libre')!;
+  const radios = [...formulaire.querySelectorAll<HTMLInputElement>('[name=montant]')];
+  const autre = radios.find((r) => r.value === 'autre')!;
+
+  const valide = (v: string) => /^[1-9]\d{0,3}$/.test(v) && Number(v) <= Number(libre.dataset.max);
+  const actualiser = () => {
+    libre.disabled = !autre.checked;
+    const montant = autre.checked ? libre.value : radios.find((r) => r.checked)?.value ?? '';
+    bouton.textContent = valide(montant) ? `Donner ${Number(montant).toLocaleString('fr-FR')} €` : 'Faire un don';
+  };
+
+  const voulu = new URLSearchParams(location.search).get('montant') ?? '';
+  if (valide(voulu)) {
+    const radio = radios.find((r) => r.value === voulu);
+    (radio ?? autre).checked = true;
+    if (!radio) libre.value = voulu;
+  }
+  libre.addEventListener('input', () => {
+    // « 1 000 € » est compris comme 1000.
+    const net = libre.value.replace(/[\s€]/g, '');
+    if (net !== libre.value) libre.value = net;
+    libre.setCustomValidity(valide(net) ? '' : libre.dataset.invalide!);
+  }, { capture: true });
+  formulaire.addEventListener('input', actualiser);
+  autre.addEventListener('click', () => libre.focus());
+  addEventListener('pageshow', actualiser);
+  actualiser();
+</script>
+
+<style>
+  .libre { display: none; }
+  :global(form:has([value='autre']:checked)) .libre { display: block; }
+  .suffixe { position: relative; max-width: 220px; }
+  .suffixe input { padding-right: 44px; }
+  .suffixe span { position: absolute; right: 18px; top: 50%; translate: 0 -50%; }
+  .choix label:last-child { grid-column: 1 / -1; }
+  @media (max-width: 480px) {
+    :global(.champs) .choix { grid-template-columns: 1fr 1fr; }
+  }
+</style>

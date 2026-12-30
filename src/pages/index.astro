@@ -7,7 +7,7 @@ import Donneur from '../components/Donneur.astro';
 import Soutenir from '../components/Soutenir.astro';
 import Partenaires from '../components/Partenaires.astro';
 import { fond } from '../fonds';
-import { LIENS, PAGES } from '../config';
+import { PAGES } from '../config';
 import accueil from '../assets/fonds/accueil.jpg';
 import accueilMobile from '../assets/fonds/accueil-mobile.jpg';
 import logo from '../assets/logo.png';
@@ -27,7 +27,7 @@ const fondAccueil = await fond(accueil, accueilMobile);
       <h1>Aucune famille ne devrait affronter la leucémie seule</h1>
       <p class="chapo">Née d’une histoire personnelle, l’association Pour (F) la vie fait connaître le don de moelle osseuse et soutient les familles touchées par la maladie.</p>
       <div class="actions">
-        <Bouton href={LIENS.don}>Faire un don</Bouton>
+        <Bouton href={PAGES.don}>Faire un don</Bouton>
         <Bouton href={PAGES.association} style="clair">Découvrir l’association</Bouton>
       </div>
     </div>

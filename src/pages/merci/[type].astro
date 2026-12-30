@@ -1,0 +1,23 @@
+---
+// Pages de retour après le paiement. Les e-mails, eux, partent de public/webhook-stripe.php.
+import Soutien from '../../layouts/Soutien.astro';
+import Bouton from '../../components/Bouton.astro';
+import { EMAIL, PAGES } from '../../config';
+export const getStaticPaths = () => [{ params: { type: 'don' } }, { params: { type: 'adhesion' } }];
+const don = Astro.params.type === 'don';
+---
+<Soutien
+  titre={don ? 'Merci pour votre don !' : 'Bienvenue dans l’association !'}
+  titrePage={`${don ? 'Merci pour votre don' : 'Bienvenue'} - Association Pour (F) la vie`}
+  masquee
+>
+  <p class="chapo">{don
+    ? 'Votre soutien compte pour les familles que nous accompagnons.'
+    : 'Merci de vous engager à nos côtés et auprès des familles.'}</p>
+  <p>Vous allez recevoir un e-mail de confirmation. S’il n’arrive pas, regardez dans vos indésirables ou écrivez-nous à <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>
+  <div class="actions">
+    <Bouton href={PAGES.donneur}>Devenir donneur de moelle osseuse</Bouton>
+    {don && <Bouton href={PAGES.adherer} style="clair">Adhérer à l’association</Bouton>}
+    <a href={PAGES.accueil}>Retour à l’accueil</a>
+  </div>
+</Soutien>

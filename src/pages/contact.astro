@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Lettre from '../components/Lettre.astro';
 import { fond } from '../fonds';
-import { EMAIL } from '../config';
+import { EMAIL, PAGES } from '../config';
 import ciel from '../assets/fonds/contact.jpg';
 import cielMobile from '../assets/fonds/contact-mobile.jpg';
 const fondCiel = await fond(ciel, cielMobile);
@@ -18,6 +18,7 @@ const fondCiel = await fond(ciel, cielMobile);
         <h1>Nous contacter</h1>
         <p class="chapo">Besoin de plus d’informations, envie de proposer un projet à nos côtés ou tout simplement envie de rejoindre l’équipe ?</p>
         <p>Chaque personne a quelque chose à apporter, et nous serons ravis d’échanger avec vous !</p>
+        <p>Pour nous soutenir, vous pouvez aussi <a href={PAGES.don}>faire un don</a> ou <a href={PAGES.adherer}>adhérer à l’association</a> en ligne.</p>
         <p>Vous préférez l’e-mail ?<br /><a class="email" href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
       </div>
       <Lettre />

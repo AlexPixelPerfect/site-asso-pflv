@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import logo from '../assets/logo.png';
 import Bouton from './Bouton.astro';
-import { LIENS, MENU, PAGES } from '../config';
+import { MENU, PAGES } from '../config';
 const ici = Astro.url.pathname;
 ---
 <header class="entete">
@@ -12,7 +12,7 @@ const ici = Astro.url.pathname;
       {MENU.map((p) => <li><a href={p.url} aria-current={p.url === ici ? 'page' : undefined}>{p.titre}</a></li>)}
     </ul>
   </nav>
-  <div class="don"><Bouton href={LIENS.don}>Faire un don</Bouton></div>
+  <div class="don"><Bouton href={PAGES.don}>Faire un don</Bouton></div>
   <button class="bascule" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu">
     <span></span><span></span><span></span>
   </button>
@@ -63,7 +63,7 @@ const ici = Astro.url.pathname;
   nav a[aria-current] { color: var(--encre); }
   nav a[aria-current]::before { background: var(--jaune); }
   .bascule { display: none; }
-  @media (max-width: 1040px) {
+  @media (max-width: 1140px) {
     .entete { gap: 10px; }
     .logo img { height: 60px; translate: 0 4px; }
     .don :global(.bouton) { min-height: 44px; padding: 8px 16px; font-size: .9375rem; }
